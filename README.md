@@ -88,17 +88,19 @@ Esse comando executa, em ordem: Checkstyle (fase `validate`), testes unitários 
 
 ## 4. Variáveis de ambiente
 
-Copie `.env.example` para `.env`. Os nomes são fixos; os valores devem ser definidos conforme o ambiente.
+Copie `.env.example` para `.env`. Os nomes são fixos; os valores devem ser definidos conforme o ambiente. Nenhuma variável do Spring tem valor padrão: se alguma faltar, a API não inicia, de propósito.
 
 | Variável | Obrigatória | Quem usa | Descrição |
 |---|---|---|---|
 | `POSTGRES_DB` | Sim (Compose) | imagem `postgres` | Nome do banco criado (`tarefas`) |
 | `POSTGRES_USER` | Sim (Compose) | imagem `postgres` | Usuário do banco |
 | `POSTGRES_PASSWORD` | Sim (Compose) | imagem `postgres` | Senha do banco |
-| `SPRING_DATASOURCE_URL` | Só fora do Compose | Spring | URL JDBC (dentro do Compose usa o host `db`) |
-| `SPRING_DATASOURCE_USERNAME` | Só fora do Compose | Spring | Usuário |
-| `SPRING_DATASOURCE_PASSWORD` | **Sim, sem padrão** | Spring | Senha. Sem ela a API não inicia, de propósito |
+| `SPRING_DATASOURCE_URL` | Sim, sem padrão | Spring | URL JDBC (ex.: `jdbc:postgresql://localhost:5432/tarefas`; dentro do Compose usa o host `db`) |
+| `SPRING_DATASOURCE_USERNAME` | Sim, sem padrão | Spring | Usuário do banco |
+| `SPRING_DATASOURCE_PASSWORD` | Sim, sem padrão | Spring | Senha do banco |
 | `DB_PORT`, `APP_PORT` | Não | referência de portas | Portas padrão 5432 e 8080 |
+
+Com `docker compose up`, o `compose.yaml` repassa as três variáveis `SPRING_DATASOURCE_*` ao container da API a partir do `.env`. Ao rodar pelo Maven (`./mvnw spring-boot:run`) ou pela IDE, defina as três no terminal ou na configuração de execução.
 
 O PostgreSQL só lê `POSTGRES_*` na **primeira criação do volume**. Se a senha for alterada posteriormente, será necessário executar `docker compose down -v` para recriar o volume.
 
